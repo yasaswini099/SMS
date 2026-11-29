@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div>
+        <p class="text-muted mb-0">
+            Welcome back, {{ user_name }}. Every number below comes straight
+            from the database.
+        </p>
+    </div>
+    <a href="/admin" class="btn registration-button btn-sm">Open Admin</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Total students</div>
+            <div class="kpi-number">{{ stats.students }}</div>
+            <div class="kpi-help">Active students in the college</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Students this year</div>
+            <div class="kpi-number">{{ stats.students_this_year }}</div>
+            <div class="kpi-help">Admission year {{ stats.admission_year }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Departments</div>
+            <div class="kpi-number">{{ stats.departments }}</div>
+            <div class="kpi-help">Academic departments</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Pending registrations</div>
+            <div class="kpi-number">{{ stats.pending_registrations }}</div>
+            <div class="kpi-help">Across all departments</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-7">
+        <div class="card custom-card h-100">
+            <h5 class="section-heading mb-3">Students per department</h5>
+
+            <div class="bar-chart">
+                {% for row in chart_rows %}
+                <div class="bar-chart-row">
+                    <span class="bar-chart-label">{{ row.code }}</span>
+                    <span class="bar-chart-track">
+                        <span class="bar-chart-fill" style="width: {{ row.percent }}%;"></span>
+                    </span>
+                    <span class="bar-chart-value">{{ row.students }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No students found yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card custom-card h-100">
+            <h5 class="section-heading mb-3">Students per year</h5>
+
+            <div class="detail-grid">
+                {% for row in students_per_year %}
+                <div class="detail-item">
+                    <span class="detail-label">{{ row.year }}</span>
+                    <span class="detail-value">{{ row.count }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No students found yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card custom-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Departments</h5>
+        <a href="/admin" class="small reference-link">Manage in Admin &rarr;</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle table-hover registration-table mb-0">
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>HOD</th>
+                    <th>Students</th>
+                    <th>Pending registrations</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in department_rows %}
+                <tr>
+                    <td>
+                        <span class="reference-link">{{ row.department.code }}</span>
+                        <div class="text-muted small">{{ row.department.name }}</div>
+                    </td>
+                    <td>{{ row.hod_name }}</td>
+                    <td>{{ row.students }}</td>
+                    <td>
+                        <span class="doc-count">{{ row.pending }}</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">
+                        No departments have been created yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

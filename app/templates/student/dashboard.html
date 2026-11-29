@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+
+    <div>
+        <h4 class="page-heading mb-1">
+            Welcome, {{ user_name.split(' ')[0] }}
+        </h4>
+        <p class="text-muted mb-0">
+            Your student dashboard at GIST SMS.
+        </p>
+    </div>
+
+</div>
+
+{% if not student %}
+<div class="alert alert-info">
+    No student record is linked to your account yet.
+</div>
+{% else %}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Roll number</div>
+            <div class="kpi-number" style="font-size: 1.5rem;">
+                {{ student.roll_number }}
+            </div>
+            <div class="kpi-help">
+                {% if department %}{{ department.code }}{% endif %}
+                {% if section %}- Section {{ section.name }}{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Year & semester</div>
+            <div class="kpi-number">
+                {% if section %}
+                {{ section.current_year }}
+                <small class="kpi-total">/
+                {{ section.current_semester }}</small>
+                {% else %}
+                -
+                {% endif %}
+            </div>
+            <div class="kpi-help">
+                {% if batch %}
+                Batch {{ batch.start_year }} - {{ batch.end_year }}
+                {% else %}
+                -
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <a href="/student/attendance" class="text-decoration-none">
+            <div class="card custom-card kpi-card">
+                <div class="kpi-label">Attendance</div>
+                <div class="kpi-number {% if attendance_summary and attendance_summary.held > 0 %}{% if attendance_summary.percentage >= 75 %}text-success{% else %}text-danger{% endif %}{% endif %}" style="font-size: 1.5rem;">
+                    {% if attendance_summary and attendance_summary.held > 0 %}
+                    {{ '%.1f'|format(attendance_summary.percentage) }}%
+                    {% else %}
+                    N/A
+                    {% endif %}
+                </div>
+                <div class="kpi-help">
+                    {% if attendance_summary and attendance_summary.held > 0 %}
+                    {{ attendance_summary.present }}/{{ attendance_summary.held }} periods
+                    {% else %}
+                    No attendance marked yet
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Results</div>
+            <div class="kpi-number" style="font-size: 1.2rem;">
+                Day 3
+            </div>
+            <div class="kpi-help">Results open in the next module</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-4">
+
+    <div class="col-lg-6" id="my-details">
+        <div class="card custom-card h-100">
+            <h5 class="mb-3">My details</h5>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span class="detail-label">Name</span>
+                    <span class="detail-value">{{ student.full_name }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Branch</span>
+                    <span class="detail-value">
+                        {% if department %}
+                        {{ department.name }} ({{ department.code }})
+                        {% else %}
+                        -
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Quota</span>
+                    <span class="detail-value">{{ student.quota }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Parent name</span>
+                    <span class="detail-value">{{ student.parent_name }}</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card custom-card h-100">
+            <h5 class="mb-3">My mentor</h5>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span class="detail-label">Mentor</span>
+                    <span class="detail-value">
+                        {% if mentor %}
+                        {{ mentor.full_name }}
+                        {% else %}
+                        Not assigned
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Mentor email</span>
+                    <span class="detail-value">
+                        {% if mentor %}
+                        {{ mentor.email }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Mentor group</span>
+                    <span class="detail-value">
+                        {% if mentor_group %}
+                        {{ mentor_group.name }}
+                        {% else %}
+                        Not assigned
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Contact</span>
+                    <span class="detail-value">{{ student.phone }}</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-6">
+        <div class="card custom-card h-100">
+            <h5 class="mb-3">Results</h5>
+            <p class="text-muted mb-2">Results module opens on Day 3.</p>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Internal marks</span>
+                    <span class="detail-value text-muted">Not available yet</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Semester results</span>
+                    <span class="detail-value text-muted">Not available yet</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card custom-card h-100">
+            <h5 class="mb-3">Notices</h5>
+            {% if notices %}
+                {% for n in notices %}
+                <div class="{% if not loop.last %}mb-3 pb-3 border-bottom{% endif %}">
+                    <h6 class="section-heading mb-1">{{ n.title }}</h6>
+                    <p class="text-muted mb-1">{{ n.body }}</p>
+                    <small class="text-muted">{{ n.created_at.strftime('%d-%m-%Y') }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+            <p class="text-muted mb-0">There are no notices right now.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

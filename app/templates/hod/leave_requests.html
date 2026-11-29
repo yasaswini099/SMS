@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+
+    <div>
+        <h4 class="page-heading mb-1">Leave requests</h4>
+        <p class="text-muted mb-0">
+            Leave applications from students in your department only.
+        </p>
+    </div>
+
+    <span class="doc-count">{{ rows | length }} requests</span>
+
+</div>
+
+<div class="card custom-card">
+
+    <div class="table-responsive">
+
+        <table class="table align-middle table-hover registration-table mb-0">
+
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Roll number</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.student_name }}</td>
+                    <td class="reference-link">{{ row.roll_number }}</td>
+                    <td>{{ row.request.from_date }}</td>
+                    <td>{{ row.request.to_date }}</td>
+                    <td>{{ row.request.reason }}</td>
+                    <td>
+                        <span class="status-pill status-pending">
+                            {{ row.status_label }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        No leave requests have been submitted by your students.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+function buildReview() {
+
+    const container = document.getElementById(
+        "reviewContent"
+    );
+
+    container.replaceChildren();
+
+    function addRow(label, value) {
+
+        const row = document.createElement("div");
+        row.className = "review-row";
+
+        const heading = document.createElement("strong");
+        heading.textContent = label;
+
+        const content = document.createElement("span");
+        content.textContent = value || "Not provided";
+
+        row.append(heading, content);
+
+        container.appendChild(row);
+    }
+
+    const fields = [
+        ["Full Name", "full_name"],
+        ["Date of Birth", "dob"],
+        ["Gender", "gender"],
+        ["Phone", "phone"],
+        ["Email", "email"],
+        ["Parent Name", "parent_name"],
+        ["Quota", "quota"],
+        ["Entrance Rank", "entrance_rank"],
+        ["10th Percentage", "tenth_percent"],
+        ["Intermediate Percentage", "inter_percent"]
+    ];
+
+    fields.forEach(([label, name]) => {
+        addRow(label, form.elements[name].value);
+    });
+
+    const department = form.elements["department_id"];
+
+    addRow(
+        "Branch",
+        department.options[department.selectedIndex].text
+    );
+
+    [
+        ["Photo", "photo"],
+        ["Marks Memo", "marks_memo"],
+        ["ID Proof", "id_proof"]
+    ].forEach(([label, name]) => {
+
+        const field = form.elements[name];
+
+        const filename = field.files.length
+            ? field.files[0].name
+            : "Existing document";
+
+        addRow(label, filename);
+
+    });
+}

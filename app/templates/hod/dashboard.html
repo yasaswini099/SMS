@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <p class="text-muted mb-0">
+        Welcome back, {{ user_name }}.
+        {% if department %}
+        You are viewing {{ department.code }} - {{ department.name }}.
+        {% else %}
+        No department is assigned to your account.
+        {% endif %}
+    </p>
+
+    <a href="/hod/registrations" class="btn registration-button btn-sm">
+        Review registrations
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Students</div>
+            <div class="kpi-number">{{ department_students }}</div>
+            <div class="kpi-help">In your department</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Sections</div>
+            <div class="kpi-number">{{ department_sections }}</div>
+            <div class="kpi-help">Across all batches</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Mentor groups</div>
+            <div class="kpi-number">{{ department_groups }}</div>
+            <div class="kpi-help">With assigned mentors</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Pending registrations</div>
+            <div class="kpi-number">{{ kpis.pending }}</div>
+            <div class="kpi-help">Awaiting your decision</div>
+        </div>
+    </div>
+
+</div>
+
+{% if students_without_mentor %}
+<div class="alert alert-warning" role="alert">
+    <strong>{{ students_without_mentor }} student(s)</strong> in your department
+    have no mentor group. Create a new mentor group for those sections.
+</div>
+{% endif %}
+
+<div class="card custom-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Sections</h5>
+        <a href="/hod/mentor-groups" class="small reference-link">
+            Mentor groups &rarr;
+        </a>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle table-hover registration-table mb-0">
+
+            <thead>
+                <tr>
+                    <th>Batch</th>
+                    <th>Section</th>
+                    <th>Year / semester</th>
+                    <th>Students</th>
+                    <th>Mentors</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in section_rows %}
+                <tr>
+                    <td>
+                        {% if row.section.current_year %}
+                        Year {{ row.section.current_year }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td class="reference-link">{{ row.section.name }}</td>
+                    <td>
+                        {{ row.section.current_year }} /
+                        {{ row.section.current_semester }}
+                    </td>
+                    <td>
+                        <span class="doc-count">{{ row.student_count }}</span>
+                    </td>
+                    <td>
+                        {% if row.mentor_names %}
+                        {{ row.mentor_names | join(', ') }}
+                        {% else %}
+                        <span class="text-muted">No mentor assigned</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        No sections have been created for your department yet.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Approved {{ admission_year | default(2026) }}</div>
+            <div class="kpi-number">
+                {{ kpis.approved_this_year }}
+                <small class="kpi-total">/ {{ kpis.intake }}</small>
+            </div>
+            <div class="kpi-help">Against branch intake</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Sent back</div>
+            <div class="kpi-number">{{ kpis.correction }}</div>
+            <div class="kpi-help">Awaiting student correction</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Rejected</div>
+            <div class="kpi-number">{{ kpis.rejected }}</div>
+            <div class="kpi-help">Final decision</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">All registrations</div>
+            <div class="kpi-number">{{ registrations_total }}</div>
+            <div class="kpi-help">In your department</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="d-flex justify-content-between align-items-end mb-3">
+
+    <div>
+        <h5 class="section-heading mb-1">HOD sections</h5>
+        <p class="text-muted mb-0">
+            Every HOD page, side by side. All data is limited to your department.
+        </p>
+    </div>
+
+</div>
+
+<div class="opening-grid">
+
+    {% for opening in openings %}
+    <a href="{{ opening.url }}" class="opening-card">
+
+        <span class="opening-icon">{{ opening.icon }}</span>
+
+        <span class="opening-label">{{ opening.label }}</span>
+
+        <span class="opening-description">
+            {{ opening.description }}
+        </span>
+
+        {% if opening.count is not none %}
+        <span class="opening-count">
+            {{ opening.count }}
+            <small>{{ opening.count_label }}</small>
+        </span>
+        {% endif %}
+
+        <span class="opening-arrow">&rarr;</span>
+
+    </a>
+    {% endfor %}
+
+</div>
+
+<div class="card custom-card mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Recent registrations</h5>
+        <a href="/hod/registrations" class="small reference-link">
+            View all &rarr;
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle registration-table mb-0">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Name</th>
+                    <th>Quota</th>
+                    <th>Documents</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in recent_rows %}
+                <tr>
+                    <td>
+                        <a class="reference-link"
+                           href="/hod/registrations/{{ row.registration.id }}">
+                            {{ row.registration.reference_no }}
+                        </a>
+                    </td>
+                    <td>{{ row.registration.full_name }}</td>
+                    <td>{{ row.registration.quota }}</td>
+                    <td>{{ row.doc_count }}/{{ row.doc_total }}</td>
+                    <td>
+                        <span class="status-pill status-{{ row.status }}">
+                            {{ row.status_label }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        No registrations have been submitted yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

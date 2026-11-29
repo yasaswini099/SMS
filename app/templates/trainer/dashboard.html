@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+
+    <div>
+        <h4 class="page-heading mb-1">Trainer Dashboard</h4>
+        <p class="text-muted mb-0">
+            Welcome back, {{ user_name }}. Your teaching assignments.
+        </p>
+    </div>
+
+    <button class="btn btn-secondary" disabled>
+        Enter marks (Day 3)
+    </button>
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Teaching assignments</div>
+            <div class="kpi-number">{{ assignment_count }}</div>
+            <div class="kpi-help">Subjects assigned to you</div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Students</div>
+            <div class="kpi-number">{{ total_students }}</div>
+            <div class="kpi-help">Across all your sections</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card custom-card">
+
+    <h5 class="mb-3">My teaching assignments</h5>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle table-hover registration-table mb-0">
+
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Code</th>
+                    <th>Section</th>
+                    <th>Students</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in rows %}
+                <tr>
+                    <td>
+                        {% if row.subject %}
+                        {{ row.subject.name }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td class="reference-link">
+                        {% if row.subject %}
+                        {{ row.subject.code }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>{{ row.section_name }}</td>
+                    <td>
+                        <span class="doc-count">{{ row.student_count }}</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">
+                        No teaching assignments have been given to you yet.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

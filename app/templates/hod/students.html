@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+
+    <div>
+        <h4 class="page-heading mb-1">Students</h4>
+        <p class="text-muted mb-0">
+            {% if department %}
+            Admitted students of {{ department.code }} - {{ department.name }}.
+            {% else %}
+            No department is assigned to your account.
+            {% endif %}
+        </p>
+    </div>
+
+    <span class="doc-count">{{ rows | length }} students</span>
+
+</div>
+
+<div class="card custom-card">
+
+    <div class="table-responsive">
+
+        <table class="table align-middle table-hover registration-table mb-0">
+
+            <thead>
+                <tr>
+                    <th>Roll number</th>
+                    <th>Name</th>
+                    <th>Quota</th>
+                    <th>Section</th>
+                    <th>Mentor group</th>
+                    <th>Mentor</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in rows %}
+                <tr>
+                    <td class="reference-link">{{ row.student.roll_number }}</td>
+                    <td>{{ row.student.full_name }}</td>
+                    <td>{{ row.student.quota }}</td>
+                    <td>{{ row.section_name }}</td>
+                    <td>{{ row.group_name }}</td>
+                    <td>{{ row.mentor_name }}</td>
+                    <td>
+                        <span class="status-pill status-approved">
+                            {{ row.student.status.value | title }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No students have been admitted in your department yet.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

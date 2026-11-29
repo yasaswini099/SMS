@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h4 class="page-heading mb-0">Decision Recorded</h4>
+
+    <a href="/hod/registrations" class="btn btn-sm btn-outline-secondary">
+        Back to registrations
+    </a>
+
+</div>
+
+{% if result %}
+
+<div class="alert alert-success result-banner" role="alert">
+    <span class="result-check">&#10003;</span>
+    <div>
+        <h5 class="mb-1">
+            {{ result.full_name }} is now a student of {{ result.branch_name }}
+        </h5>
+        <p class="mb-0">
+            {{ result.branch_name }} - admission year {{ result.admission_year }}
+        </p>
+    </div>
+</div>
+
+{% if result.warning %}
+<div class="alert alert-warning" role="alert">
+    {{ result.warning }}
+</div>
+{% endif %}
+
+<div class="row g-4 mt-1">
+
+    <div class="col-lg-6">
+
+        <div class="card custom-card result-card">
+
+            <h5 class="mb-4">Student account</h5>
+
+            <span class="result-label">Roll number</span>
+            <div class="roll-number">{{ result.roll_number }}</div>
+
+            <div class="result-details mt-4">
+
+                <div class="detail-item">
+                    <span class="detail-label">Login username</span>
+                    <span class="detail-value">
+                        <code>{{ result.username }}</code>
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Temporary password</span>
+                    <span class="detail-value">
+                        <code class="password-once">
+                            {{ result.temporary_password }}
+                        </code>
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Section</span>
+                    <span class="detail-value">{{ result.section_name }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Mentor group</span>
+                    <span class="detail-value">
+                        {{ result.mentor_group_name or 'Not assigned' }}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Mentor</span>
+                    <span class="detail-value">
+                        {{ result.mentor_name or 'Not assigned' }}
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="alert alert-warning small mt-4 mb-0">
+                This temporary password is shown only once. Share it with the
+                student now; they will be asked to change it at first login.
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-6">
+
+        <div class="card custom-card result-card">
+
+            <h5 class="mb-3">How the roll number is built</h5>
+
+            <div class="roll-breakdown">
+
+                <div class="roll-part">
+                    <span class="roll-part-value">
+                        {{ result.year_label }}
+                    </span>
+                    <span class="roll-part-label">Year</span>
+                </div>
+
+                <span class="roll-plus">+</span>
+
+                <div class="roll-part">
+                    <span class="roll-part-value">
+                        {{ result.branch_code }}
+                    </span>
+                    <span class="roll-part-label">Branch code</span>
+                </div>
+
+                <span class="roll-plus">+</span>
+
+                <div class="roll-part">
+                    <span class="roll-part-value">
+                        {{ result.serial_label }}
+                    </span>
+                    <span class="roll-part-label">Serial</span>
+                </div>
+
+            </div>
+
+            <div class="roll-formula mt-4">
+                <code>
+                    {{ result.year_label }}
+                    + {{ result.branch_code }}
+                    + {{ result.serial_label }}
+                    = {{ result.roll_number }}
+                </code>
+            </div>
+
+            <ul class="roll-notes mt-4 mb-0">
+
+                <li>
+                    <strong>Year:</strong>
+                    {{ result.year_label }} for admission year
+                    {{ result.admission_year }}.
+                </li>
+
+                <li>
+                    <strong>Branch code:</strong>
+                    {{ result.branch_code }} for {{ result.branch_name }}.
+                </li>
+
+                <li>
+                    <strong>Serial:</strong>
+                    student {{ result.serial }} admitted to this branch
+                    in this year.
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% elif message %}
+
+<div class="alert alert-{{ message_type }}" role="alert">
+    {{ message }}
+</div>
+
+<div class="card custom-card mt-3">
+    <p class="text-muted mb-0">
+        No changes were made to the application.
+    </p>
+</div>
+
+{% endif %}
+
+{% endblock %}

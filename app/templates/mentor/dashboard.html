@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+
+    <div>
+        <h4 class="page-heading mb-1">Mentor Dashboard</h4>
+        <p class="text-muted mb-0">
+            Welcome back, {{ user_name }}. Your mentor group and students.
+        </p>
+    </div>
+
+    <button class="btn btn-secondary" disabled>
+        Mark attendance (Day 2)
+    </button>
+
+</div>
+
+{% if not groups %}
+<div class="alert alert-info">
+    No mentor group is assigned to your account yet.
+</div>
+{% endif %}
+
+{% if primary %}
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Mentor group</div>
+            <div class="kpi-number" style="font-size: 1.5rem;">
+                {{ primary.group.name }}
+            </div>
+            <div class="kpi-help">Section {{ primary.section_name }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Students</div>
+            <div class="kpi-number">
+                {{ primary.student_count }}
+                <small class="kpi-total">/ {{ primary.capacity }}</small>
+            </div>
+            <div class="kpi-help">Students in your group</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card custom-card kpi-card">
+            <div class="kpi-label">Section</div>
+            <div class="kpi-number" style="font-size: 1.5rem;">
+                {{ primary.section_name }}
+            </div>
+            <div class="kpi-help">
+                {% if primary.section %}
+                Year {{ primary.section.current_year }},
+                Semester {{ primary.section.current_semester }}
+                {% else %}
+                -
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endif %}
+
+<div class="card custom-card">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">My students</h5>
+        <span class="doc-count">{{ student_count }} students</span>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle table-hover registration-table mb-0">
+
+            <thead>
+                <tr>
+                    <th>Roll number</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for student in students %}
+                <tr>
+                    <td class="reference-link">{{ student.roll_number }}</td>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.phone }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted py-4">
+                        No students are assigned to your mentor group yet.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

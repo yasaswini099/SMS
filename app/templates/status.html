@@ -1,0 +1,225 @@
+
+{% extends "base_public.html" %}
+
+{% block content %}
+
+<div class="registration-heading">
+
+    <h2>Track Your Application</h2>
+
+    <p>
+        Enter your application reference number.
+    </p>
+
+</div>
+
+
+<form method="POST" action="/register/status">
+
+    <div class="input-group mb-3">
+
+        <input type="text"
+               name="reference_no"
+               class="form-control"
+               placeholder="REG-2026-00001"
+               required>
+
+        <button type="submit"
+                class="btn registration-button">
+
+            Track
+
+        </button>
+
+    </div>
+
+</form>
+
+
+{% if error %}
+
+<div class="alert alert-danger">
+    {{ error }}
+</div>
+
+{% endif %}
+
+
+{% if registration %}
+
+<hr class="my-4">
+
+
+<div class="application-summary">
+
+    <h5>Application Details</h5>
+
+    <div class="review-row">
+        <strong>Reference Number</strong>
+        <span>{{ registration.reference_no }}</span>
+    </div>
+
+    <div class="review-row">
+        <strong>Student Name</strong>
+        <span>{{ registration.full_name }}</span>
+    </div>
+
+    <div class="review-row">
+        <strong>Branch</strong>
+        <span>
+            {{ department.code }} - {{ department.name }}
+        </span>
+    </div>
+
+    <div class="review-row">
+        <strong>Submitted On</strong>
+        <span>
+            {{ registration.submitted_at.strftime("%d-%m-%Y") }}
+        </span>
+    </div>
+
+
+    <h5 class="mt-4 mb-3">Application Progress</h5>
+
+
+    {% if status_value == "pending" %}
+
+        <div class="progress-status">
+
+            <div class="progress-step completed">
+                <span>1</span>
+                <strong>Submitted</strong>
+            </div>
+
+            <div class="progress-line active"></div>
+
+            <div class="progress-step current">
+                <span>2</span>
+                <strong>With {{ department.code }} HOD</strong>
+            </div>
+
+            <div class="progress-line"></div>
+
+            <div class="progress-step">
+                <span>3</span>
+                <strong>Approved</strong>
+            </div>
+
+        </div>
+
+        <div class="alert alert-info mt-4">
+            Your application is waiting for HOD verification.
+        </div>
+
+
+    {% elif status_value == "approved" %}
+
+        <div class="progress-status">
+
+            <div class="progress-step completed">
+                <span>1</span>
+                <strong>Submitted</strong>
+            </div>
+
+            <div class="progress-line active"></div>
+
+            <div class="progress-step completed">
+                <span>2</span>
+                <strong>HOD Verified</strong>
+            </div>
+
+            <div class="progress-line active"></div>
+
+            <div class="progress-step completed">
+                <span>3</span>
+                <strong>Approved</strong>
+            </div>
+
+        </div>
+
+        <div class="alert alert-success mt-4">
+
+            <h5>Congratulations!</h5>
+
+            Your application has been approved.
+
+            {% if student %}
+
+            <hr>
+
+            <strong>Your Roll Number:</strong>
+
+            <h3>{{ student.roll_number }}</h3>
+
+            {% endif %}
+
+        </div>
+
+
+    {% elif status_value == "rejected" %}
+
+        <div class="alert alert-danger mt-4">
+
+            <h5>Application Rejected</h5>
+
+            Your application has been rejected.
+
+            {% if registration.hod_remarks %}
+
+            <hr>
+
+            <strong>HOD Remarks:</strong>
+
+            <p>{{ registration.hod_remarks }}</p>
+
+            {% endif %}
+
+        </div>
+
+
+    {% elif status_value == "correction" %}
+
+        <div class="alert alert-warning mt-4">
+
+            <h5>Correction Required</h5>
+
+            Your application has been sent back for correction.
+
+            {% if registration.hod_remarks %}
+
+            <hr>
+
+            <strong>HOD Remarks:</strong>
+
+            <p>{{ registration.hod_remarks }}</p>
+
+            {% endif %}
+
+        </div>
+
+        <a href="/register/edit/{{ registration.reference_no }}"
+           class="btn registration-button w-100">
+
+            Edit and Resubmit Application
+
+        </a>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+
+<div class="text-center mt-4">
+
+    <a href="/register"
+       class="text-decoration-none">
+
+        New Student Registration
+
+    </a>
+
+</div>
+
+{% endblock %}

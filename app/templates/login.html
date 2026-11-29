@@ -1,0 +1,103 @@
+
+{% extends "base_public.html" %}
+
+{% block content %}
+
+<div class="login-layout">
+
+    <!-- Left Panel -->
+    <div class="login-left">
+
+        <h1>GIST SMS</h1>
+
+        <h2>One login. Your own dashboard.</h2>
+
+        <p>
+            A single platform for management,
+            HODs, mentors, trainers and students.
+        </p>
+
+        <div class="login-register">
+
+            <p>New first-year student?</p>
+
+            <a href="/register">
+                Register here
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Right Panel -->
+    <div class="login-right">
+
+        <h3>Welcome Back</h3>
+
+        <p class="text-muted">
+            Sign in to your college account.
+        </p>
+
+
+        {% if error %}
+
+            <div class="alert alert-danger">
+                {{ error }}
+            </div>
+
+        {% endif %}
+
+
+        <form action="/login" method="POST">
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    name="username"
+                    class="form-control"
+                    placeholder="Email or roll number"
+                    autocomplete="username"
+                    required
+                >
+
+            </div>
+
+
+            <div class="mb-4">
+
+                <label class="form-label">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    class="form-control"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="btn login-button w-100"
+            >
+                Login
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

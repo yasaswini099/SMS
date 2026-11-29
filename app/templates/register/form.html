@@ -1,0 +1,499 @@
+{% extends "base_public.html" %}
+
+{% macro text_field(label, name, value, required=true, type="text", placeholder="", extra="") %}
+<div class="col-md-6 mb-3">
+    <label for="{{ name }}" class="form-label">
+        {{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}
+    </label>
+    <input type="{{ type }}"
+           id="{{ name }}"
+           name="{{ name }}"
+           class="form-control"
+           value="{{ value if value is not none else '' }}"
+           {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+           {% if required %}data-required="1"{% endif %}
+           {{ extra }}>
+    <div class="field-error" data-error-for="{{ name }}"></div>
+</div>
+{% endmacro %}
+
+{% macro select_field(label, name, required=true) %}
+<div class="col-md-6 mb-3">
+    <label for="{{ name }}" class="form-label">
+        {{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}
+    </label>
+    <select id="{{ name }}"
+            name="{{ name }}"
+            class="form-select"
+            {% if required %}data-required="1"{% endif %}>
+        <option value="">Select {{ label | lower }}</option>
+        {{ caller() }}
+    </select>
+    <div class="field-error" data-error-for="{{ name }}"></div>
+</div>
+{% endmacro %}
+
+{% macro file_field(label, name, path) %}
+<div class="col-md-4 mb-3">
+    <label for="{{ name }}" class="form-label">
+        {{ label }}{% if not editing %} <span class="text-danger">*</span>{% endif %}
+    </label>
+    <input type="file"
+           id="{{ name }}"
+           name="{{ name }}"
+           class="form-control"
+           accept=".jpg,.jpeg,.png,.pdf"
+           data-allowed=".jpg,.jpeg,.png,.pdf"
+           data-file-required="{% if not editing %}1{% else %}0{% endif %}">
+    <div class="field-error" data-error-for="{{ name }}"></div>
+    {% if path %}
+    <small class="text-muted">
+        Current: <a href="{{ path }}" target="_blank" rel="noopener">View document</a>
+    </small>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% block content %}
+
+{% set values = form_data | default({}) %}
+{% set gender_value = values.get("gender", registration.gender if registration else "") %}
+{% set department_value = values.get("department_id", registration.department_id if registration else "") %}
+{% set quota_value = values.get("quota", registration.quota if registration else "") %}
+
+<div class="registration-heading">
+
+    <h2>{% if editing %}Correct Your Application{% else %}Student Registration{% endif %}</h2>
+
+    <p>
+        {% if editing %}
+        Update the details below and resubmit your application.
+        {% else %}
+        Complete all four steps to submit your application.
+        {% endif %}
+    </p>
+
+    <div class="public-nav-links">
+        <a href="/register/status">Track an application</a>
+    </div>
+
+</div>
+
+{% if error %}
+<div class="alert alert-danger mt-3" role="alert">
+    {{ error }}
+</div>
+{% endif %}
+
+<form id="registrationForm"
+      method="post"
+      action="{% if editing %}/register/edit/{{ registration.reference_no }}{% else %}/register{% endif %}"
+      enctype="multipart/form-data"
+      novalidate>
+
+    <div class="registration-layout">
+
+    <ul class="nav nav-pills registration-steps flex-column" id="registrationTabs" role="tablist">
+
+        <li class="steps-heading">Steps</li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active"
+                    id="tab-personal"
+                    data-bs-toggle="pill"
+                    data-bs-target="#step-personal"
+                    type="button"
+                    role="tab"
+                    aria-controls="step-personal"
+                    aria-selected="true">1. Personal details</button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    id="tab-academic"
+                    data-bs-toggle="pill"
+                    data-bs-target="#step-academic"
+                    type="button"
+                    role="tab"
+                    aria-controls="step-academic"
+                    aria-selected="false">2. Academic details</button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    id="tab-documents"
+                    data-bs-toggle="pill"
+                    data-bs-target="#step-documents"
+                    type="button"
+                    role="tab"
+                    aria-controls="step-documents"
+                    aria-selected="false">3. Documents</button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    id="tab-review"
+                    data-bs-toggle="pill"
+                    data-bs-target="#step-review"
+                    type="button"
+                    role="tab"
+                    aria-controls="step-review"
+                    aria-selected="false">4. Review and submit</button>
+        </li>
+
+    </ul>
+
+    <div class="tab-content registration-tab-content" id="registrationTabContent">
+
+        <!-- Step 1: Personal details -->
+        <div class="tab-pane fade show active"
+             id="step-personal"
+             role="tabpanel"
+             aria-labelledby="tab-personal">
+
+            <div class="row">
+                {{ text_field("Full name", "full_name", values.get("full_name", registration.full_name if registration else ""), placeholder="As per your records") }}
+                {{ text_field("Date of birth", "dob", values.get("dob", registration.dob.isoformat() if registration else ""), type="date") }}
+
+                {% call select_field("Gender", "gender") %}
+                    {% for option in ["Male", "Female", "Other"] %}
+                    <option value="{{ option }}"
+                            {% if gender_value == option %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                {% endcall %}
+
+                {{ text_field("Phone number", "phone", values.get("phone", registration.phone if registration else ""), placeholder="10 digits") }}
+                {{ text_field("Email address", "email", values.get("email", registration.email if registration else ""), type="email", placeholder="name@example.com") }}
+                {{ text_field("Parent / guardian name", "parent_name", values.get("parent_name", registration.parent_name if registration else "")) }}
+            </div>
+
+            <div class="step-actions">
+                <button type="button" class="btn registration-button" data-next="1">Next: Academic details</button>
+            </div>
+
+        </div>
+
+        <!-- Step 2: Academic details -->
+        <div class="tab-pane fade"
+             id="step-academic"
+             role="tabpanel"
+             aria-labelledby="tab-academic">
+
+            <div class="row">
+                {% call select_field("Branch", "department_id") %}
+                    {% for department in departments %}
+                    <option value="{{ department.id }}"
+                            {% if department_value | string == department.id | string %}selected{% endif %}>
+                        {{ department.code }} - {{ department.name }}
+                    </option>
+                    {% endfor %}
+                {% endcall %}
+
+                {% call select_field("Quota", "quota") %}
+                    {% for option in ["General", "OBC", "SC", "ST", "EWS"] %}
+                    <option value="{{ option }}"
+                            {% if quota_value == option %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                {% endcall %}
+
+                {{ text_field("Entrance rank (optional)", "entrance_rank", values.get("entrance_rank", registration.entrance_rank if registration else ""), required=false, type="number", extra='min="1" step="1"') }}
+                {{ text_field("10th percentage", "tenth_percent", values.get("tenth_percent", registration.tenth_percent if registration else ""), type="number", extra='min="0" max="100" step="0.01" data-percent="1"') }}
+                {{ text_field("Intermediate percentage", "inter_percent", values.get("inter_percent", registration.inter_percent if registration else ""), type="number", extra='min="0" max="100" step="0.01" data-percent="1"') }}
+            </div>
+
+            <div class="step-actions">
+                <button type="button" class="btn btn-outline-secondary" data-prev="0">Back</button>
+                <button type="button" class="btn registration-button" data-next="2">Next: Documents</button>
+            </div>
+
+        </div>
+
+        <!-- Step 3: Documents -->
+        <div class="tab-pane fade"
+             id="step-documents"
+             role="tabpanel"
+             aria-labelledby="tab-documents">
+
+            <div class="alert alert-light border">
+                Upload <strong>JPG, JPEG, PNG or PDF</strong> files only.
+                Each file must be <strong>2 MB or smaller</strong>.
+                {% if editing %}Leave a field empty to keep the existing document.{% endif %}
+            </div>
+
+            <div class="row">
+                {{ file_field("Photo", "photo", registration.photo_path if registration else "") }}
+                {{ file_field("Marks memo", "marks_memo", registration.marks_memo_path if registration else "") }}
+                {{ file_field("ID proof", "id_proof", registration.id_proof_path if registration else "") }}
+            </div>
+
+            <div class="step-actions">
+                <button type="button" class="btn btn-outline-secondary" data-prev="1">Back</button>
+                <button type="button" class="btn registration-button" data-next="3">Review details</button>
+            </div>
+
+        </div>
+
+        <!-- Step 4: Review and submit -->
+        <div class="tab-pane fade"
+             id="step-review"
+             role="tabpanel"
+             aria-labelledby="tab-review">
+
+            <h5 class="mb-3">Review your details</h5>
+
+            <div id="reviewContent" class="review-list"></div>
+
+            <div class="alert alert-light border mt-3">
+                Please verify all details and documents before submitting.
+            </div>
+
+            <div class="step-actions">
+                <button type="button" class="btn btn-outline-secondary" data-prev="2">Back</button>
+                <button type="submit" class="btn registration-button">
+                    {% if editing %}Resubmit Application{% else %}Submit Application{% endif %}
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    </div>
+
+</form>
+
+<script>
+(function () {
+
+    const form = document.getElementById("registrationForm");
+    const stepButtons = Array.from(
+        document.querySelectorAll("#registrationTabs button")
+    );
+
+    const stepPanes = [
+        document.getElementById("step-personal"),
+        document.getElementById("step-academic"),
+        document.getElementById("step-documents"),
+        document.getElementById("step-review")
+    ];
+
+    const MAX_FILE_SIZE = 2 * 1024 * 1024;
+
+    function showStep(index) {
+        const tab = new bootstrap.Tab(stepButtons[index]);
+        tab.show();
+
+        if (index === 3) {
+            buildReview();
+        }
+    }
+
+    function setError(input, message) {
+        const holder = document.querySelector(
+            '[data-error-for="' + input.name + '"]'
+        );
+
+        if (holder) {
+            holder.textContent = message || "";
+        }
+
+        const wrapper = input.closest(".col-md-6, .col-md-4");
+
+        if (wrapper) {
+            wrapper.classList.toggle("has-error", Boolean(message));
+        }
+    }
+
+    function validateFile(input) {
+        setError(input, "");
+
+        const file = input.files.length ? input.files[0] : null;
+
+        if (!file) {
+            if (input.dataset.fileRequired === "1") {
+                setError(input, "This document is required.");
+                return false;
+            }
+            return true;
+        }
+
+        const extension = "." + file.name.split(".").pop().toLowerCase();
+
+        if (!input.dataset.allowed.split(",").includes(extension)) {
+            setError(input, "Only JPG, JPEG, PNG and PDF files are allowed.");
+            return false;
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+            setError(input, "File must be 2 MB or smaller.");
+            return false;
+        }
+
+        return true;
+    }
+
+    function validateField(input) {
+        if (input.type === "file") {
+            return validateFile(input);
+        }
+
+        setError(input, "");
+        const value = input.value.trim();
+
+        if (input.dataset.required === "1" && !value) {
+            setError(input, "This field is required.");
+            return false;
+        }
+
+        if (input.dataset.percent === "1" && value !== "") {
+            const number = Number(value);
+
+            if (!Number.isFinite(number) || number < 0 || number > 100) {
+                setError(input, "Enter a value between 0 and 100.");
+                return false;
+            }
+        }
+
+        if (input.name === "phone" && value && !/^[0-9]{10}$/.test(value)) {
+            setError(input, "Enter exactly 10 digits.");
+            return false;
+        }
+
+        if (input.name === "dob" && value) {
+            const dob = new Date(value + "T00:00:00");
+            const cutoff = new Date();
+            cutoff.setFullYear(cutoff.getFullYear() - 16);
+
+            if (Number.isNaN(dob.getTime())) {
+                setError(input, "Enter a valid date.");
+                return false;
+            }
+
+            if (dob > cutoff) {
+                setError(input, "Student must be at least 16 years old.");
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    function validateStep(index, focus) {
+        const inputs = Array.from(
+            stepPanes[index].querySelectorAll("input, select")
+        );
+
+        let valid = true;
+        let firstInvalid = null;
+
+        inputs.forEach(function (input) {
+            if (!validateField(input)) {
+                valid = false;
+                if (!firstInvalid) {
+                    firstInvalid = input;
+                }
+            }
+        });
+
+        if (!valid && focus && firstInvalid) {
+            firstInvalid.focus();
+        }
+
+        return valid;
+    }
+
+    function valueOf(name) {
+        return form.elements[name].value.trim() || "Not provided";
+    }
+
+    function addRow(label, value) {
+        const row = document.createElement("div");
+        row.className = "review-row";
+
+        const heading = document.createElement("strong");
+        heading.textContent = label;
+
+        const content = document.createElement("span");
+        content.textContent = value;
+
+        row.append(heading, content);
+        document.getElementById("reviewContent").appendChild(row);
+    }
+
+    function buildReview() {
+        const container = document.getElementById("reviewContent");
+        container.replaceChildren();
+
+        addRow("Full name", valueOf("full_name"));
+        addRow("Date of birth", valueOf("dob"));
+        addRow("Gender", valueOf("gender"));
+        addRow("Phone", valueOf("phone"));
+        addRow("Email", valueOf("email"));
+        addRow("Parent / guardian", valueOf("parent_name"));
+
+        const department = form.elements["department_id"];
+
+        addRow(
+            "Branch",
+            department.selectedIndex >= 0
+                ? department.options[department.selectedIndex].text
+                : "Not provided"
+        );
+
+        addRow("Quota", valueOf("quota"));
+        addRow("Entrance rank", valueOf("entrance_rank"));
+        addRow("10th percentage", valueOf("tenth_percent"));
+        addRow("Intermediate percentage", valueOf("inter_percent"));
+
+        ["photo", "marks_memo", "id_proof"].forEach(function (name) {
+            const field = form.elements[name];
+            const label = name === "photo"
+                ? "Photo"
+                : name === "marks_memo" ? "Marks memo" : "ID proof";
+
+            addRow(
+                label,
+                field.files.length
+                    ? field.files[0].name
+                    : "Existing document / Not provided"
+            );
+        });
+    }
+
+    document.querySelectorAll("[data-next]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const current = stepButtons.findIndex(function (tab) {
+                return tab.classList.contains("active");
+            });
+
+            if (validateStep(current, true)) {
+                showStep(Number(button.dataset.next));
+            }
+        });
+    });
+
+    document.querySelectorAll("[data-prev]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            showStep(Number(button.dataset.prev));
+        });
+    });
+
+    form.addEventListener("submit", function (event) {
+        for (let index = 0; index < 3; index += 1) {
+            if (!validateStep(index, false)) {
+                event.preventDefault();
+                showStep(index);
+                window.setTimeout(function () {
+                    validateStep(index, true);
+                }, 200);
+                return;
+            }
+        }
+
+        buildReview();
+    });
+
+})();
+</script>
+
+{% endblock %}

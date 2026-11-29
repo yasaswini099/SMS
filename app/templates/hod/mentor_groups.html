@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+
+    <div>
+        <h4 class="page-heading mb-1">Mentor groups</h4>
+        <p class="text-muted mb-0">
+            {% if department %}
+            Groups and mentors for {{ department.code }} sections.
+            {% else %}
+            No department is assigned to your account.
+            {% endif %}
+        </p>
+    </div>
+
+    <span class="doc-count">{{ rows | length }} groups</span>
+
+</div>
+
+<div class="card custom-card">
+
+    <div class="table-responsive">
+
+        <table class="table align-middle table-hover registration-table mb-0">
+
+            <thead>
+                <tr>
+                    <th>Section</th>
+                    <th>Group</th>
+                    <th>Mentor</th>
+                    <th>Students</th>
+                    <th>Capacity</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.section_name }}</td>
+                    <td class="reference-link">{{ row.group.name }}</td>
+                    <td>{{ row.mentor_name }}</td>
+                    <td>{{ row.student_count }}</td>
+                    <td>{{ row.group.capacity }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        No mentor groups exist for your department yet.
+                        Create one when a section has no group with space.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

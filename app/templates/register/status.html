@@ -1,0 +1,204 @@
+{% extends "base_public.html" %}
+
+{% block content %}
+
+<div class="registration-heading">
+
+    <h2>Track Your Application</h2>
+
+    <p>Enter your application reference number.</p>
+
+    <div class="public-nav-links">
+        <a href="/register">New registration</a>
+    </div>
+
+</div>
+
+<form method="post" action="/register/status" class="mt-3">
+
+    <div class="input-group">
+
+        <input type="text"
+               name="reference_no"
+               class="form-control"
+               placeholder="REG-2026-00001"
+               value="{{ reference_no | default('') }}"
+               required>
+
+        <button type="submit" class="btn registration-button">Track</button>
+
+    </div>
+
+</form>
+
+{% if error %}
+<div class="alert alert-danger mt-3" role="alert">
+    {{ error }}
+</div>
+{% endif %}
+
+{% if registration %}
+
+<hr class="my-4">
+
+<div class="application-summary">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h5 class="mb-0">Application Details</h5>
+        <span class="status-pill status-{{ status_value }}">{{ status_value | title }}</span>
+    </div>
+
+    <div class="review-list mt-3">
+
+        <div class="review-row">
+            <strong>Reference Number</strong>
+            <span>{{ registration.reference_no }}</span>
+        </div>
+
+        <div class="review-row">
+            <strong>Student Name</strong>
+            <span>{{ registration.full_name }}</span>
+        </div>
+
+        <div class="review-row">
+            <strong>Branch</strong>
+            <span>
+                {% if department %}{{ department.code }} - {{ department.name }}{% else %}-{% endif %}
+            </span>
+        </div>
+
+        <div class="review-row">
+            <strong>Submitted On</strong>
+            <span>{{ registration.submitted_at.strftime("%d-%m-%Y") }}</span>
+        </div>
+
+    </div>
+
+    <h5 class="mt-4 mb-3">Application Progress</h5>
+
+    {% set hod_label = (department.code ~ " HOD") if department and department.code else "HOD" %}
+
+    {% if status_value == "pending" %}
+        {% set progress = 33 %}
+        {% set progress_class = "progress-bar-registration" %}
+        {% set second_state = "current" %}
+        {% set third_label = "Approved" %}
+        {% set third_state = "" %}
+    {% elif status_value == "approved" %}
+        {% set progress = 100 %}
+        {% set progress_class = "bg-success" %}
+        {% set second_state = "completed" %}
+        {% set third_label = "Approved" %}
+        {% set third_state = "completed" %}
+    {% elif status_value == "rejected" %}
+        {% set progress = 100 %}
+        {% set progress_class = "bg-danger" %}
+        {% set second_state = "completed" %}
+        {% set third_label = "Rejected" %}
+        {% set third_state = "rejected" %}
+    {% else %}
+        {% set progress = 100 %}
+        {% set progress_class = "bg-warning" %}
+        {% set second_state = "completed" %}
+        {% set third_label = "Sent back" %}
+        {% set third_state = "correction" %}
+    {% endif %}
+
+    <div class="progress" role="progressbar"
+         aria-label="Application progress"
+         aria-valuenow="{{ progress }}"
+         aria-valuemin="0"
+         aria-valuemax="100">
+
+        <div class="progress-bar {{ progress_class }}"
+             style="width: {{ progress }}%"></div>
+
+    </div>
+
+    <div class="progress-labels mt-2">
+
+        <div class="progress-step-label completed">
+            <span class="step-dot">&#10003;</span> Submitted
+        </div>
+
+        <div class="progress-step-label {{ second_state }}">
+            <span class="step-dot">2</span> With {{ hod_label }}
+        </div>
+
+        <div class="progress-step-label {{ third_state }}">
+            <span class="step-dot">
+                {% if third_state == "completed" %}&#10003;{% else %}3{% endif %}
+            </span>
+            {{ third_label }}
+        </div>
+
+    </div>
+
+    {% if status_value == "pending" %}
+
+    <div class="alert alert-info mt-4">
+        Your application is waiting for {{ hod_label }} verification.
+    </div>
+
+    {% elif status_value == "approved" %}
+
+    <div class="alert alert-success mt-4">
+
+        <h5 class="mb-2">Congratulations!</h5>
+
+        <p class="mb-2">Your application has been approved.</p>
+
+        {% if student %}
+        <hr>
+        <strong>Your Roll Number:</strong>
+        <h3 class="mb-0">{{ student.roll_number }}</h3>
+        {% endif %}
+
+    </div>
+
+    {% elif status_value == "rejected" %}
+
+    <div class="alert alert-danger mt-4">
+
+        <h5>Application Rejected</h5>
+
+        <p>Your application has been rejected.</p>
+
+        {% if registration.hod_remarks %}
+        <hr>
+        <strong>HOD Remarks:</strong>
+        <p class="mb-0">{{ registration.hod_remarks }}</p>
+        {% endif %}
+
+    </div>
+
+    {% elif status_value == "correction" %}
+
+    <div class="alert alert-warning mt-4">
+
+        <h5>Correction Required</h5>
+
+        <p>Your application has been sent back for correction.</p>
+
+        {% if registration.hod_remarks %}
+        <hr>
+        <strong>HOD Remarks:</strong>
+        <p class="mb-0">{{ registration.hod_remarks }}</p>
+        {% endif %}
+
+    </div>
+
+    <a href="/register/edit/{{ registration.reference_no }}"
+       class="btn registration-button w-100">
+
+        Edit and Resubmit Application
+
+    </a>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}
